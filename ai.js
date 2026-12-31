@@ -95,6 +95,16 @@
     return "حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.";
   };
 
+  /* اسم الصف بالعربي بدل الكود (s2 -> الصف الثاني – الثانوي) */
+  function gradeLabel() {
+    try {
+      const g = ses && ses.st && ses.st.grade;
+      if (!g) return "";
+      if (typeof GL === "function") { const l = GL(g); if (l && l !== "—") return l; }
+      return g;
+    } catch (_) { return ""; }
+  }
+
   /* ---------- بيانات الطالب ---------- */
   async function myResults() {
     try { return Object.values(await loadR()); } catch (_) { return []; }
@@ -119,7 +129,7 @@
     const avg = seen.length ? Math.round(seen.reduce((a, x) => a + (+x.p || 0), 0) / seen.length) : 0;
     return {
       student: (ses && ses.st && ses.st.name) || "",
-      grade: (ses && ses.st && ses.st.grade) || "",
+      grade: gradeLabel(),
       subjects: subs, recent, overall: avg, total: seen.length
     };
   }
@@ -279,7 +289,7 @@
       try {
         const txt = await call("explain", {
           prompt: "اشرح: " + t + " — المادة: " + sub,
-          context: { grade: (ses.st && ses.st.grade) || "", subject: sub, topic: t }
+          context: { grade: gradeLabel(), subject: sub, topic: t }
         });
         out.innerHTML = `<div class="aiCard"><b>${esc(t)}</b><p>${esc(txt)}</p></div>`;
       } catch (e) { out.innerHTML = `<p class="aiHint">${esc(errText(e))}</p>`; }
